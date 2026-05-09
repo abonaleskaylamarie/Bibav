@@ -1,0 +1,22 @@
+# BIBAV Procurement Portal - Production Security Rules
+
+# 1. Disable Directory Browsing
+Options -Indexes
+
+# 2. Protect Sensitive File Types
+<FilesMatch "\.(sql|json|md|log|sh|ps1|bak|sav)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order deny,allow
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 3. Specifically Deny Access to Private Directories
+RewriteEngine On
+RewriteRule ^(scratch|api/logs)/ - [F,L]
+
+# 4. Prevent accessing the SQL dump if it still exists
+RewriteRule ^bibavepit\.sql$ - [F,L]
